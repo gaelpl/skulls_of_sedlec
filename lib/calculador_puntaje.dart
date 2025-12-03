@@ -33,6 +33,8 @@ class CalculadorPuntaje {
         return _puntajeEnamorado(n, c, niveles);
       case TipoPersonaje.campesino:
         return 0; 
+      case TipoPersonaje.verdugo:
+        return _puntajeVerdugo(n, c, niveles);
       default:
         return 0;
     }
@@ -107,4 +109,60 @@ class CalculadorPuntaje {
     }
     return total;
   }
+
+  int _puntajeVerdugo(int n, int c, List<List<Carta?>> niveles) {
+  final visitados = <String>{};
+
+  int contarCriminalesConectados(int nn, int nc) {
+
+    if (nn < 0 || nn >= niveles.length) return 0;
+    if (nc < 0 || nc >= niveles[nn].length) return 0;
+
+    final carta = niveles[nn][nc];
+    if (carta == null) return 0;
+
+    int puntos = 0;
+
+    List<TipoPersonaje> personajes = [carta.superior, carta.inferior];
+
+    if (!personajes.contains(TipoPersonaje.criminal)) {
+      return 0; 
+    }
+
+    final id = "$nn,$nc";
+    if (visitados.contains(id)) return 0;
+
+    visitados.add(id);
+
+    puntos += 1;
+
+    final dirs = [
+      [-1, 0],
+      [1, 0],  
+      [0, -1], 
+      [0, 1], 
+    ];
+
+    for (var d in dirs) {
+      puntos += contarCriminalesConectados(nn + d[0], nc + d[1]);
+    }
+
+    return puntos;
+  }
+
+  int total = 0;
+
+  final dirs = [
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+    [0, 1],
+  ];
+
+  for (var d in dirs) {
+    total += contarCriminalesConectados(n + d[0], c + d[1]);
+  }
+
+  return total;
+}
 }

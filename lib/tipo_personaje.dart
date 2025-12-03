@@ -5,4 +5,5 @@ enum TipoPersonaje {
   enamorado,
   campesino,
   vacio,
+  verdugo,
 }
